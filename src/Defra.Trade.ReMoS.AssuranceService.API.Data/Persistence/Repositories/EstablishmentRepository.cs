@@ -97,9 +97,9 @@ public class EstablishmentRepository(ApplicationDbContext context) : IEstablishm
             locations = locations.Where(loc => loc.NI_GBFlag == NI_GBFlag);
 
         if (!string.IsNullOrEmpty(searchTerm))
-            locations = locations.Where(loc => loc.Name!.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase) ||
-                                               loc.RemosEstablishmentSchemeNumber!.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase) ||
-                                               loc.Address!.PostCode!.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
+            locations = locations.Where(loc => loc.Name!.ToLower().Contains(searchTerm.ToLower()) ||
+                                               loc.RemosEstablishmentSchemeNumber!.ToLower().Contains(searchTerm.ToLower()) ||
+                                               loc.Address!.PostCode!.ToLower().Contains(searchTerm.ToLower()));
 
         locations = AddSortClause(sortColumn, sortDirection, locations);
 
@@ -145,9 +145,9 @@ public class EstablishmentRepository(ApplicationDbContext context) : IEstablishm
     {
         var query = _context.LogisticsLocation
             .Where(loc => loc.Address != null 
-            && loc.Name!.Equals(name, StringComparison.CurrentCultureIgnoreCase)
-            && loc.Address.LineOne!.Equals(addressLineOne, StringComparison.CurrentCultureIgnoreCase)
-            && loc.Address.PostCode!.Replace(" ", "").Equals(postcode.Replace(" ", ""), StringComparison.CurrentCultureIgnoreCase)
+            && loc.Name!.ToUpper() == name.ToUpper()
+            && loc.Address.LineOne!.ToUpper() == addressLineOne.ToUpper()
+            && loc.Address.PostCode!.Replace(" ", "").ToUpper() == postcode.Replace(" ", "").ToUpper()
             && loc.ApprovalStatus != LogisticsLocationApprovalStatus.Rejected
             && loc.ApprovalStatus != LogisticsLocationApprovalStatus.Removed
             && !loc.IsRemoved);
