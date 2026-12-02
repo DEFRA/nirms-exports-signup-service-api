@@ -16,6 +16,9 @@ namespace Defra.Trade.ReMoS.AssuranceService.API.Data.Persistence.Repositories;
 [ExcludeFromCodeCoverage]
 public class EstablishmentRepository(ApplicationDbContext context) : IEstablishmentRepository
 {
+    // EF Core cannot translate StringComparison overloads, so case-insensitivity is applied in SQL via collation
+    private const string CaseInsensitiveCollation = "SQL_Latin1_General_CP1_CI_AS";
+
     private readonly ApplicationDbContext _context = context ?? throw new ArgumentNullException(nameof(context));
 
     public async Task<LogisticsLocation> AddLogisticsLocationAsync(LogisticsLocation location)
@@ -97,9 +100,9 @@ public class EstablishmentRepository(ApplicationDbContext context) : IEstablishm
             locations = locations.Where(loc => loc.NI_GBFlag == NI_GBFlag);
 
         if (!string.IsNullOrEmpty(searchTerm))
-            locations = locations.Where(loc => loc.Name!.ToLower().Contains(searchTerm.ToLower()) ||
-                                               loc.RemosEstablishmentSchemeNumber!.ToLower().Contains(searchTerm.ToLower()) ||
-                                               loc.Address!.PostCode!.ToLower().Contains(searchTerm.ToLower()));
+            locations = locations.Where(loc => EF.Functions.Collate(loc.Name!, CaseInsensitiveCollation).Contains(searchTerm) ||
+                                               EF.Functions.Collate(loc.RemosEstablishmentSchemeNumber!, CaseInsensitiveCollation).Contains(searchTerm) ||
+                                               EF.Functions.Collate(loc.Address!.PostCode!, CaseInsensitiveCollation).Contains(searchTerm));
 
         locations = AddSortClause(sortColumn, sortDirection, locations);
 
@@ -145,9 +148,9 @@ public class EstablishmentRepository(ApplicationDbContext context) : IEstablishm
     {
         var query = _context.LogisticsLocation
             .Where(loc => loc.Address != null 
-            && loc.Name!.ToUpper() == name.ToUpper()
-            && loc.Address.LineOne!.ToUpper() == addressLineOne.ToUpper()
-            && loc.Address.PostCode!.Replace(" ", "").ToUpper() == postcode.Replace(" ", "").ToUpper()
+            && EF.Functions.Collate(loc.Name!, CaseInsensitiveCollation) == name
+            && EF.Functions.Collate(loc.Address.LineOne!, CaseInsensitiveCollation) == addressLineOne
+            && EF.Functions.Collate(loc.Address.PostCode!.Replace(" ", ""), CaseInsensitiveCollation) == postcode.Replace(" ", "")
             && loc.ApprovalStatus != LogisticsLocationApprovalStatus.Rejected
             && loc.ApprovalStatus != LogisticsLocationApprovalStatus.Removed
             && !loc.IsRemoved);
