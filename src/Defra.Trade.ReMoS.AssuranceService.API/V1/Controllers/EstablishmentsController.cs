@@ -192,6 +192,7 @@ public class EstablishmentsController(IEstablishmentsService establishmentsServi
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "Error in {Class}.{Method}", nameof(EstablishmentsController), nameof(AddLogisticsLocationToTradePartyAsync));
             return BadRequest(ex.Message);
         }
         return BadRequest("No establishment added");
@@ -227,6 +228,7 @@ public class EstablishmentsController(IEstablishmentsService establishmentsServi
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "Error in {Class}.{Method}", nameof(EstablishmentsController), nameof(UpdateLogisticsLocationAsync));
             return BadRequest(ex.Message);
         }
         return NoContent();
@@ -347,6 +349,7 @@ public class EstablishmentsController(IEstablishmentsService establishmentsServi
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "Error in {Class}.{Method}", nameof(EstablishmentsController), nameof(UpdateLogisticsLocationSelfServeAsync));
             return BadRequest(ex.Message);
         }
         return NoContent();
